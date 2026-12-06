@@ -163,7 +163,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-co
 
 /* ---------- Responsive ---------- */
 @media (max-width:820px){
-  nav{padding:16px 18px}
+  nav{padding:16px 18px;grid-template-columns:1fr auto}
   .menu{display:none}
   .rk1{width:16vw}
   .rk3{width:30vw;top:70%}
@@ -172,9 +172,10 @@ nav{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-co
   .caption{left:18px;right:18px;bottom:70px}
   .hint{right:18px;bottom:24px}
   .cred{left:18px;top:11vh;max-width:80vw}
-  .card{left:18px;top:auto;bottom:6vh;width:210px}
+  .card{left:18px;top:auto;bottom:6vh;width:min(210px,45vw)}
+  .card svg{max-width:100%;height:auto}
   .feats{right:18px;top:auto;bottom:6vh;width:45vw;font-size:9.5px}
-  .feats .row{font-size:9.5px}
+  .feats .row{font-size:9.5px;grid-template-columns:24px 1fr}
   .feats .arr{display:none}
   #sol{padding:50px 18px 70px}
   .cards{grid-template-columns:1fr}
@@ -239,7 +240,7 @@ ELEV 842 M</pre>
         <span class="hud-frame"></span>
       </div>
       <div class="caption" id="caption">Real-time ecosystem insights.<br>Powered by science, blockchain,<br>and transparent data.</div>
-      <div class="hint" id="hint">Scroll to explore<span class="circ"><i></i></span></div>
+      <div class="hint" id="hint"><span class="circ"><i></i></span>Scroll to explore</div>
     </div>
 
     <div class="layer L2" id="L2">
@@ -252,10 +253,10 @@ ELEV 842 M</pre>
 
     <div class="layer L3" id="L3">
       <p class="acct" id="acct">Our ecosystem-level accounting translates complex field science into verifiable, compliance-ready metrics — so you can drive measurable results, not just reports.</p>
-      <div class="hot" style="left:12%;top:58%"><span class="dot"><i></i><i></i></span><span class="hlab">Soil carbon</span><em>+3.8 t/ha</em></div>
-      <div class="hot" style="left:33%;top:41%"><span class="dot"><i></i><i></i></span><span class="hlab">Canopy moisture</span><em>71 % RH</em></div>
-      <div class="hot" style="left:70%;top:66%"><span class="dot"><i></i><i></i></span><span class="hlab">Species index</span><em>214 taxa</em></div>
-      <div class="hot" style="left:83%;top:47%"><span class="dot"><i></i><i></i></span><span class="hlab">Microclimate</span><em>14.2 °C</em></div>
+      <div class="hot" role="button" tabindex="0" aria-expanded="false" style="left:12%;top:58%"><span class="dot"><i></i><i></i></span><span class="hlab">Soil carbon</span><em>+3.8 t/ha</em></div>
+      <div class="hot" role="button" tabindex="0" aria-expanded="false" style="left:33%;top:41%"><span class="dot"><i></i><i></i></span><span class="hlab">Canopy moisture</span><em>71 % RH</em></div>
+      <div class="hot" role="button" tabindex="0" aria-expanded="false" style="left:70%;top:66%"><span class="dot"><i></i><i></i></span><span class="hlab">Species index</span><em>214 taxa</em></div>
+      <div class="hot" role="button" tabindex="0" aria-expanded="false" style="left:83%;top:47%"><span class="dot"><i></i><i></i></span><span class="hlab">Microclimate</span><em>14.2 °C</em></div>
     </div>
 
     <div class="layer L4" id="L4">
@@ -272,11 +273,11 @@ ELEV 842 M</pre>
         <div class="foot">Q1 · Q2 · Q3 · Q4</div>
       </div>
       <div class="feats" id="feats">
-        <div class="row"><span class="idx">01</span><span>Gold-standard observation system</span><span class="arr">→</span></div>
-        <div class="row"><span class="idx">02</span><span>World-class atmospheric monitoring (AMRV)</span><span class="arr">→</span></div>
-        <div class="row"><span class="idx">03</span><span>Integrated algorithmic processing</span><span class="arr">→</span></div>
-        <div class="row"><span class="idx">04</span><span>Blockchain-secured traceability</span><span class="arr">→</span></div>
-        <div class="row"><span class="idx">05</span><span>Built for scale and complexity</span><span class="arr">→</span></div>
+        <div class="row" role="button" tabindex="0" aria-pressed="false"><span class="idx">01</span><span>Gold-standard observation system</span><span class="arr">→</span></div>
+        <div class="row" role="button" tabindex="0" aria-pressed="false"><span class="idx">02</span><span>World-class atmospheric monitoring (AMRV)</span><span class="arr">→</span></div>
+        <div class="row" role="button" tabindex="0" aria-pressed="false"><span class="idx">03</span><span>Integrated algorithmic processing</span><span class="arr">→</span></div>
+        <div class="row" role="button" tabindex="0" aria-pressed="false"><span class="idx">04</span><span>Blockchain-secured traceability</span><span class="arr">→</span></div>
+        <div class="row" role="button" tabindex="0" aria-pressed="false"><span class="idx">05</span><span>Built for scale and complexity</span><span class="arr">→</span></div>
       </div>
     </div>
 
@@ -377,12 +378,13 @@ function sizeCanvas(){
   if(w>0&&h>0){
     cv.width=Math.round(w*dpr);
     cv.height=Math.round(h*dpr);
+    shown=-1; // Resizing clears the canvas, even when the desired frame is unchanged.
+    drawWant();
   }
 }
 sizeCanvas();
 
 function nearest(i){
-  if(!frames[i]) return -1;
   for(var k=0;k<NF;k++){
     if(i-k>=0&&frames[i-k]) return i-k;
     if(i+k<NF&&frames[i+k]) return i+k;
@@ -417,7 +419,8 @@ function grabFrame(i,q){
     gctx.drawImage(video,0,0,grab.width,grab.height);
     grab.toBlob(function(b){
       if(b&&!frames[i]){frames[i]=b;cached++;}
-      if(i===want) drawWant();
+      // A newly cached frame can be closer to the current target than the one shown.
+      drawWant();
     },"image/jpeg",q);
   }catch(e){}
 }
@@ -440,7 +443,8 @@ function initVideo(){
     };
     video.requestVideoFrameCallback(cb);
   }else{
-    var idx=0;
+    // Frame zero was already grabbed above; seek the remaining frames one at a time.
+    var idx=1;
     var step=function(){
       if(idx>=NF) return;
       var t=Math.min(idx/24,Math.max(0,(video.duration||5.04)-.01));
@@ -456,8 +460,10 @@ function initVideo(){
     step();
   }
   video.addEventListener("ended",function(){videoEnded=true;});
-  var pr=video.play();
-  if(pr&&pr.catch) pr.catch(function(){});
+  if("requestVideoFrameCallback" in video){
+    var pr=video.play();
+    if(pr&&pr.catch) pr.catch(function(){});
+  }
 }
 video.addEventListener("loadeddata",initVideo);
 if(video.readyState>=2) initVideo();
@@ -465,7 +471,7 @@ if(video.readyState>=2) initVideo();
 /* ---------- Hero layout ---------- */
 function layoutHero(){
   var W=window.innerWidth, H=window.innerHeight;
-  if(W<=821){
+  if(W<=820){
     heroCopy.style.top="";
     heroH1.style.fontSize="";
     return;
@@ -474,8 +480,8 @@ function layoutHero(){
   var fernTop=-.09*H+(bh-900*k)/2+245*k+.06*H;
   var fs=Math.min(104,72*k);
   heroH1.style.fontSize=fs+"px";
-  var line=heroH1.querySelector(".line");
-  var lw=line?line.scrollWidth:0;
+  var line=heroH1.querySelector(".line span");
+  var lw=line?line.offsetWidth:0;
   if(lw>0&&lw>W*.86){
     fs=fs*(W*.86/lw);
     heroH1.style.fontSize=fs+"px";
@@ -489,20 +495,21 @@ window.addEventListener("resize",function(){layoutHero();sizeCanvas();});
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layoutHero);
 
 /* ---------- Interactions ---------- */
-hots.forEach(function(h){
-  h.addEventListener("click",function(){
-    var was=h.classList.contains("on");
-    hots.forEach(function(x){x.classList.remove("on");});
-    if(!was) h.classList.add("on");
+function makeToggleGroup(items, attribute){
+  items.forEach(function(item){
+    function toggle(){
+      var was=item.classList.contains("on");
+      items.forEach(function(x){x.classList.remove("on");x.setAttribute(attribute,"false");});
+      if(!was){item.classList.add("on");item.setAttribute(attribute,"true");}
+    }
+    item.addEventListener("click",toggle);
+    item.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}
+    });
   });
-});
-featRows.forEach(function(r){
-  r.addEventListener("click",function(){
-    var was=r.classList.contains("on");
-    featRows.forEach(function(x){x.classList.remove("on");});
-    if(!was) r.classList.add("on");
-  });
-});
+}
+makeToggleGroup(hots,"aria-expanded");
+makeToggleGroup(featRows,"aria-pressed");
 document.querySelectorAll(".scard").forEach(function(c){
   c.addEventListener("pointermove",function(e){
     var r=c.getBoundingClientRect();
